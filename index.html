@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>辞旧迎新|奔赴下一场山海</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========== 【完全保留原有样式】 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a3a 50%, #2a2a4a 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative; /* 新增：为绝对定位的特效元素提供容器 */
+        }
+        .container {
+            width: 100%;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 1.5s ease-out;
+        }
+        .header h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(90deg, #ff9a9e, #fad0c4, #fad0c4, #a18cd1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(255, 154, 158, 0.3);
+        }
+        .header p {
+            font-size: 1.2rem;
+            color: #b0b0d0;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ========== 核心修改：合并倒计时+祝福文字容器 ========== */
+        .combined-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+            padding: 30px;
+            background: rgba(20, 20, 40, 0.7);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 800px;
+            animation: fadeInUp 1.5s ease-out 0.3s both;
+        }
+        /* 切换标签样式 */
+        .tab-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(30, 30, 60, 0.6);
+            color: #b0b0d0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        .tab-btn.active {
+            background: linear-gradient(90deg, #ff9a9e, #a18cd1);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 0 10px rgba(255, 154, 158, 0.4);
+        }
+        /* 内容面板样式 */
+        .tab-panel {
+            width: 100%;
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* 倒计时样式（保留原有） */
+        .countdown-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #ffffff;
+            text-align: center;
+        }
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(30, 30, 60, 0.8);
+            border-radius: 15px;
+            padding: 20px 15px;
+            min-width: 120px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .countdown-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+        .countdown-value {
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: #ff9a9e;
+            text-shadow: 0 0 10px rgba(255, 154, 158, 0.5);
+            line-height: 1;
+        }
+        .countdown-label {
+            font-size: 1rem;
+            color: #b0b0d0;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        /* 祝福文字样式（适配合并容器） */
+        .message-title {
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            color: #ffffff;
+            background: linear-gradient(90deg, #ff9a9e, #a18cd1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+        }
+        .message-content-wrap {
+            width: 100%;
+            height: 220px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+        }
+        .dynamic-message {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 98%;
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #e0e0ff;
+            margin-bottom: 25px;
+            animation: textScroll 20s linear infinite;
+        }
+        @keyframes textScroll {
+            0% {
+                top: 100%;
+                opacity: 0;
+            }
+            5% {
+                opacity: 1;
+            }
+            95% {
+                opacity: 1;
+            }
+            100% {
+                top: -100%;
+                opacity: 0;
+            }
+        }
+        .message-signature {
+            font-size: 1.5rem;
+            color: #ff9a9e;
+            font-style: italic;
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        /* ========== 原有样式继续保留 ========== */
+        .interactive-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0;
+            animation: fadeInUp 1.5s ease-out 0.9s both;
+        }
+        .btn {
+            padding: 16px 32px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #ff9a9e, #a18cd1);
+            color: white;
+            box-shadow: 0 5px 15px rgba(161, 140, 209, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(161, 140, 209, 0.6);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0ff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+        .fireworks-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #8080a0;
+            font-size: 0.9rem;
+            animation: fadeIn 2s ease-out 1.2s both;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle linear infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2.5rem; }
+            .countdown-item { min-width: 90px; padding:15px 10px; }
+            .countdown-value { font-size:2.5rem; }
+            .message-content-wrap { 
+                max-width: 100%;
+                min-height: 180px;
+                height: 180px;
+            }
+            .dynamic-message { font-size:1.1rem; }
+            .tab-btn { padding: 6px 15px; font-size: 0.9rem; }
+            .combined-section { padding: 20px; }
+        }
+
+        /* ========== 【音乐控件样式】 ========== */
+        .music-control-box {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 999;
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border:1px solid rgba(255,255,255,0.1);
+            box-shadow:0 5px 20px rgba(0,0,0,0.3);
+            padding: 12px 20px;
+            display:flex;
+            align-items:center;
+            gap:15px;
+        }
+        .music-btn {
+            width:42px;
+            height:42px;
+            border-radius:50%;
+            background:rgba(255,154,158,0.2);
+            border:2px solid rgba(255,154,158,0.3);
+            color:#ff9a9e;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            cursor:pointer;
+            font-size:16px;
+            transition:all 0.3s;
+        }
+        .music-btn:hover {
+            background:rgba(255,154,158,0.3);
+            transform:scale(1.05);
+        }
+        .music-volume {
+            width:80px;
+            height:4px;
+            background:rgba(255,255,255,0.1);
+            border-radius:2px;
+            outline:none;
+        }
+        .music-volume::-webkit-slider-thumb {
+            -webkit-appearance:none;
+            width:14px;
+            height:14px;
+            border-radius:50%;
+            background:#ff9a9e;
+            cursor:pointer;
+        }
+
+        /* ========== 【流星特效样式】 ========== */
+        .meteor {
+            position: absolute;
+            top: -20px;
+            width: 1px;
+            height: 80px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,154,158,0.4), transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: meteor-fall linear forwards;
+        }
+        @keyframes meteor-fall {
+            0% {
+                transform: translateX(0) translateY(0) rotate(45deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(300px) translateY(300px) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        /* ========== 【爱心特效样式】 ========== */
+        .heart {
+            position: absolute;
+            color: #ff9a9e;
+            font-size: 16px;
+            pointer-events: none;
+            z-index: 1;
+            animation: heart-float ease-in-out forwards;
+            text-shadow: 0 0 10px rgba(255,154,158,0.6);
+        }
+        @keyframes heart-float {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-80px) scale(1.2);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-150px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* ========== 【新增：人名漂浮特效样式】 ========== */
+        .name-float {
+            position: absolute;
+            color: #a18cd1; /* 紫色渐变适配风格 */
+            font-size: 18px;
+            font-weight: 600;
+            pointer-events: none;
+            z-index: 1;
+            text-shadow: 0 0 12px rgba(161, 140, 209, 0.8);
+            animation: name-float-animation ease-in-out forwards;
+        }
+        @keyframes name-float-animation {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 1;
+            }
+            30% {
+                transform: translateY(-60px) scale(1.1);
+                opacity: 0.9;
+            }
+            70% {
+                transform: translateY(-120px) scale(1);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-200px) scale(0);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="fireworks-container" id="fireworks"></div>
+    <div class="container">
+        <header class="header">
+            <h1>元旦快乐 · 新年启程</h1>
+            <p>岁月更迭，华章日新。在这辞旧迎新的美好时刻，让我们共同迎接充满希望的2026年。</p>
+        </header>
+
+        <!-- ========== 核心修改：合并后的倒计时+祝福容器 ========== -->
+        <section class="combined-section">
+            <!-- 切换标签 -->
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="countdown">新年倒计时</button>
+                <button class="tab-btn" data-tab="message">新年祝福</button>
+            </div>
+
+            <!-- 倒计时面板 -->
+            <div class="tab-panel active" id="countdown-panel">
+                <h2 class="countdown-title">距离2026年还有</h2>
+                <div class="countdown">
+                    <div class="countdown-item"><div class="countdown-value" id="days">00</div><div class="countdown-label">天</div></div>
+                    <div class="countdown-item"><div class="countdown-value" id="hours">00</div><div class="countdown-label">小时</div></div>
+                    <div class="countdown-item"><div class="countdown-value" id="minutes">00</div><div class="countdown-label">分钟</div></div>
+                    <div class="countdown-item"><div class="countdown-value" id="seconds">00</div><div class="countdown-label">秒</div></div>
+                </div>
+            </div>
+
+            <!-- 祝福文字面板 -->
+            <div class="tab-panel" id="message-panel">
+                <h2 class="message-title">新年祝福</h2>
+                <div class="message-content-wrap">
+                    <div class="dynamic-message" id="dynamic-message">
+                        旧岁千般皆如意，新年万事定称心。元旦安康，岁岁长安宁✨<br><br>
+                        辞暮尔尔，烟火年年，朝朝暮暮，岁岁平安。元旦快乐～<br><br>
+                        愿新年，胜旧年，有趣有盼，无灾无难，岁岁安澜。<br><br>
+                        时光荏苒，岁月如梭。在这辞旧迎新的美好时刻，愿您放下过去一年的疲惫与烦恼，拥抱新年的希望与憧憬。<br><br>
+                        愿2026年为您带来健康、快乐与成功，愿您的每一个梦想都能如期绽放，愿生活如诗般美好，岁月如歌般悠扬。<br><br>
+                        期末不挂科，考的全会蒙的全对。
+                    </div>
+                </div>
+                <div class="message-signature">------ 诚挚祝福</div>
+            </div>
+        </section>
+
+        <section class="interactive-section">
+            <button class="btn btn-primary" id="generate-wish"><i class="fas fa-gift"></i> 生成专属祝福</button>
+            <button class="btn btn-secondary" id="share-btn"><i class="fas fa-share-alt"></i> 分享祝福</button>
+            <button class="btn btn-secondary" id="fireworks-btn"><i class="fas fa-fire"></i> 节日烟花</button>
+        </section>
+        <footer class="footer"><p>© 2025 元旦祝福 | 期末不挂科，事事顺心！</p></footer>
+    </div>
+
+    <!-- 音乐播放标签 -->
+    <audio id="bg-music" loop preload="metadata" style="display: none;">
+        <source src="./yh.mp3" type="audio/mpeg">
+        您的浏览器不支持音频播放
+    </audio>
+    <div class="music-control-box">
+        <input type="range" min="0" max="100" value="70" class="music-volume" id="music-volume">
+        <div class="music-btn" id="music-toggle"><i class="fas fa-play"></i></div>
+    </div>
+
+    <script>
+        // ========== 【新增：标签切换逻辑】 ==========
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 移除所有激活状态
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabPanels.forEach(p => p.classList.remove('active'));
+                
+                // 激活当前标签和面板
+                btn.classList.add('active');
+                const targetTab = btn.getAttribute('data-tab');
+                document.getElementById(`${targetTab}-panel`).classList.add('active');
+                
+                // 切换到祝福面板时重置文字滚动动画
+                if (targetTab === 'message') {
+                    const messageEl = document.getElementById('dynamic-message');
+                    messageEl.style.animation = 'none';
+                    setTimeout(() => {
+                        messageEl.style.animation = 'textScroll 20s linear infinite';
+                    }, 10);
+                }
+            });
+        });
+
+        // ========== 【原有JS逻辑完全保留】 ==========
+        // 星空背景
+        function createStars() {
+            const container = document.body;
+            const starCount = 150;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}vw`;
+                star.style.top = `${Math.random() * 100}vh`;
+                const duration = Math.random() * 5 + 3;
+                star.style.animationDuration = `${duration}s`;
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(star);
+            }
+        }
+        // 倒计时
+        function updateCountdown() {
+            const now = new Date();
+            const nextYear = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+            const diff = nextYear - now;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+            if (diff < 1000) createFireworks(30);
+        }
+        // 烟花效果
+        function createFireworks(count) {
+            const container = document.getElementById('fireworks');
+            const colors = ['#ff5e7d', '#ff9a9e', '#a18cd1', '#5ee7df', '#ffb347'];
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.style.position = 'absolute';
+                    firework.style.width = '5px';
+                    firework.style.height = '5px';
+                    firework.style.borderRadius = '50%';
+                    firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.left = `${Math.random() * 100}vw`;
+                    firework.style.top = `${Math.random() * 100}vh`;
+                    firework.style.boxShadow = `0 0 10px 2px ${colors[Math.floor(Math.random() * colors.length)]}`;
+                    container.appendChild(firework);
+                    const particles = 30;
+                    for (let j = 0; j < particles; j++) {
+                        const particle = document.createElement('div');
+                        particle.style.position = 'absolute';
+                        particle.style.width = '3px';
+                        particle.style.height = '3px';
+                        particle.style.borderRadius = '50%';
+                        particle.style.backgroundColor = firework.style.backgroundColor;
+                        particle.style.left = firework.style.left;
+                        particle.style.top = firework.style.top;
+                        particle.style.boxShadow = firework.style.boxShadow;
+                        container.appendChild(particle);
+                        const angle = Math.random() * Math.PI * 2;
+                        const velocity = 1 + Math.random() * 3;
+                        const vx = Math.cos(angle) * velocity;
+                        const vy = Math.sin(angle) * velocity;
+                        let opacity = 1;
+                        const fadeInterval = setInterval(() => {
+                            opacity -= 0.05;
+                            particle.style.opacity = opacity;
+                            const left = parseFloat(particle.style.left) + vx;
+                            const top = parseFloat(particle.style.top) + vy;
+                            particle.style.left = `${left}vw`;
+                            particle.style.top = `${top}vh`;
+                            if (opacity <= 0) { clearInterval(fadeInterval); particle.remove(); }
+                        }, 30);
+                    }
+                    setTimeout(() => firework.remove(), 500);
+                }, i * 100);
+            }
+        }
+        // 祝福语
+        const wishes = [
+             "新年伊始，万象更新。愿您在新的一年里，事业如旭日东升，生活似鲜花绽放，家庭和睦美满，幸福常伴左右！",
+            "辞旧迎新，岁月静好。愿您在新的一年里，携着梦想与希望，乘风破浪，勇往直前，收获属于自己的辉煌与喜悦！",
+            "元旦佳节，祝福送上。愿您在新的一年里，健康平安，笑口常开，心想事成，万事如意，每一天都充满阳光与快乐！",
+            "时光流转，情谊永存。感谢过去一年的陪伴，期待新一年的同行。愿我们携手共进，创造更加美好的明天！",
+            "新年新气象，新岁新起点。愿您放下过去的遗憾，拥抱未来的希望，让每一天都成为生命中最美好的时光！"
+        ];
+        // 按钮事件
+        document.getElementById('generate-wish').addEventListener('click', () => {
+            const randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+            const messageEl = document.getElementById('dynamic-message');
+            messageEl.textContent = randomWish;
+            // 重置动画
+            messageEl.style.animation = 'none';
+            setTimeout(() => {
+                messageEl.style.animation = 'textScroll 20s linear infinite';
+            }, 10);
+            
+            // 切换到祝福面板并高亮
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabPanels.forEach(p => p.classList.remove('active'));
+            document.querySelector('.tab-btn[data-tab="message"]').classList.add('active');
+            document.getElementById('message-panel').classList.add('active');
+            
+            const combinedSection = document.querySelector('.combined-section');
+            combinedSection.style.transform = 'scale(0.98)';
+            setTimeout(() => combinedSection.style.transform = 'scale(1)', 200);
+            createFireworks(5);
+            createNameFloat();
+        });
+        document.getElementById('share-btn').addEventListener('click', () => {
+            if (navigator.share) {
+                navigator.share({ title: '元旦祝福', text: '送给您的元旦祝福，愿您新年快乐！', url: window.location.href })
+                    .catch(error => console.log('分享失败:', error));
+            } else {
+                alert('已复制祝福链接到剪贴板！\n\n您可以通过此链接分享祝福：' + window.location.href);
+                navigator.clipboard.writeText(window.location.href);
+            }
+        });
+        document.getElementById('fireworks-btn').addEventListener('click', () => createFireworks(20));
+
+        // ========== 【流星特效逻辑】 ==========
+        function createMeteor() {
+            const meteor = document.createElement('div');
+            meteor.classList.add('meteor');
+            const startX = Math.random() * window.innerWidth - 200;
+            meteor.style.left = `${startX}px`;
+            meteor.style.top = `${Math.random() * 200 - 100}px`;
+            const duration = Math.random() * 5 + 3;
+            meteor.style.animationDuration = `${duration}s`;
+            document.body.appendChild(meteor);
+            setTimeout(() => {
+                meteor.remove();
+            }, duration * 1000);
+        }
+        function initMeteorEffect() {
+            createMeteor();
+            setInterval(() => {
+                createMeteor();
+            }, Math.random() * 4000 + 3000);
+        }
+
+        // ========== 【爱心特效逻辑】 ==========
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '<i class="fas fa-heart"></i>';
+            const left = Math.random() * window.innerWidth;
+            const bottom = Math.random() * 300 + 100;
+            heart.style.left = `${left}px`;
+            heart.style.bottom = `${bottom}px`;
+            const duration = Math.random() * 2 + 2;
+            heart.style.animationDuration = `${duration}s`;
+            const size = Math.random() * 8 + 12;
+            heart.style.fontSize = `${size}px`;
+            document.body.appendChild(heart);
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+        function initHeartEffect() {
+            createHeart();
+            setInterval(() => {
+                createHeart();
+            }, Math.random() * 2000 + 1000);
+        }
+
+        // ========== 【人名漂浮特效逻辑】 ==========
+        const nameList = ['韩佳雪'];
+        function createNameFloat() {
+            const randomName = nameList[Math.floor(Math.random() * nameList.length)];
+            const nameElement = document.createElement('div');
+            nameElement.classList.add('name-float');
+            nameElement.textContent = randomName;
+            const left = Math.random() * window.innerWidth;
+            const bottom = Math.random() * 300 + 100;
+            nameElement.style.left = `${left}px`;
+            nameElement.style.bottom = `${bottom}px`;
+            const duration = Math.random() * 2 + 3;
+            nameElement.style.animationDuration = `${duration}s`;
+            const colorList = ['#ff9a9e', '#a18cd1', '#5ee7df', '#ffb347'];
+            const randomColor = colorList[Math.floor(Math.random() * colorList.length)];
+            nameElement.style.color = randomColor;
+            document.body.appendChild(nameElement);
+            setTimeout(() => {
+                nameElement.remove();
+            }, duration * 1000);
+        }
+        function initNameFloatEffect() {
+            createNameFloat();
+            setInterval(() => {
+                createNameFloat();
+            }, Math.random() * 3000 + 5000);
+        }
+
+        // ========== 【音乐播放逻辑】 ==========
+        const bgMusic = document.getElementById('bg-music');
+        const musicToggle = document.getElementById('music-toggle');
+        const musicVolume = document.getElementById('music-volume');
+        const musicIcon = musicToggle.querySelector('i');
+        let isMusicPlay = false;
+
+        musicVolume.addEventListener('input', () => {
+            bgMusic.volume = musicVolume.value / 100;
+        });
+
+        musicToggle.addEventListener('click', async () => {
+            if (!isMusicPlay) {
+                try {
+                    await bgMusic.play();
+                    isMusicPlay = true;
+                    musicIcon.className = 'fas fa-pause';
+                } catch (err) {
+                    alert(`⚠️ 音乐播放失败，按顺序排查：
+1. 确认存在【music】文件夹（和HTML同级）
+2. 确认文件夹内有【jmyh.mp3】文件（名字一字不差）
+3. 文件名无空格/特殊字符，后缀是.mp3`);
+                    console.error('播放失败原因：', err);
+                }
+            } else {
+                bgMusic.pause();
+                isMusicPlay = false;
+                musicIcon.className = 'fas fa-play';
+            }
+        });
+
+        // ========== 【初始化所有特效】 ==========
+        window.onload = function() {
+            createStars();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            setTimeout(() => createFireworks(10), 1000);
+            
+            initMeteorEffect();
+            initHeartEffect();
+            initNameFloatEffect();
+        };
+    </script>
+</body>
+</html>
